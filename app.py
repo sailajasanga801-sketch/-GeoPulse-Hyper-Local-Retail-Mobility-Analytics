@@ -35,7 +35,7 @@ def home():
         "category", "all"
     )
 
-    # Filter dataset
+    # Filter dataset based on selected category
     if selected_category != "all":
         filtered_df = df[
             df["Category_Clean"] == selected_category
@@ -47,6 +47,7 @@ def home():
     total_venues = len(filtered_df)
     total_categories = df["Category_Clean"].nunique()
 
+    # Leading category
     top_category = (
         df["Category_Clean"].value_counts().idxmax()
     )
@@ -59,9 +60,15 @@ def home():
         .to_dict()
     )
 
-    # Venue details table
+    # Remove blank venue names for display
+    display_df = filtered_df[
+        filtered_df["Venue"].notna() &
+        (filtered_df["Venue"].astype(str).str.strip() != "")
+    ]
+
+    # Venue details table (first 100 valid records)
     venue_records = (
-        filtered_df[
+        display_df[
             [
                 "Venue",
                 "Category_Clean",
