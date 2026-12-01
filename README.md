@@ -1,95 +1,143 @@
-# GeoPulse: Hyper-Local Retail Mobility Analytics
+# GeoPulse – Hyper-Local Retail Mobility Analytics
 
 ## Project Overview
-GeoPulse is a Data Analytics project focused on understanding hyper-local retail mobility patterns and generating meaningful insights to support retail decision-making.
+
+GeoPulse is a web-based analytics application designed to explore Points of Interest (POI) and venue distribution across Mumbai.
+
+The project analyzes venue categories and geographic coordinates to provide insights through an interactive dashboard.
 
 ## Project Objectives
-- Collect and understand relevant datasets.
-- Clean and validate collected data.
-- Perform Exploratory Data Analysis (EDA).
-- Identify trends, patterns, and mobility insights.
-- Create meaningful data visualizations.
-- Develop interactive dashboards.
-- Generate actionable business insights.
 
-## Project Scope
-1. Data Collection
-2. Data Cleaning and Preprocessing
-3. Exploratory Data Analysis
-4. Data Visualization
-5. Dashboard Development
-6. Insights and Reporting
-7. Project Documentation
+- Analyze the distribution of venues across Mumbai.
+- Understand category-wise venue patterns.
+- Explore geographic information using latitude and longitude.
+- Present useful insights through interactive visualizations.
+- Provide category-based filtering for easier data exploration.
 
-## Technology Stack
+## Dataset Information
+
+The project uses a Mumbai Points of Interest (POI) dataset.
+
+| Dataset Detail | Information |
+|---|---|
+| Total Records | 25,477 |
+| Columns | 9 |
+| Unique Venues | 18,450 |
+| Original Categories | 675 |
+| Cleaned Categories | 654 |
+| Leading Category | Retail |
+| Retail Records | 1,579 |
+
+Important attributes include:
+- Venue
+- Category
+- Venue Latitude
+- Venue Longitude
+
+## Key Features
+
+### 1. Interactive Analytics Dashboard
+Displays important dataset statistics through summary cards.
+
+### 2. Category Distribution Analysis
+Visualizes the top 10 venue categories using a horizontal bar chart.
+
+### 3. Category-Based Filtering
+Allows users to select a category and explore matching venue records.
+
+### 4. Venue Details Table
+Displays venue names, category labels, latitude, and longitude.
+
+### 5. Data Presentation Improvements
+Filters blank venue names from the displayed venue table.
+
+### 6. Responsive User Interface
+Provides a structured dashboard layout using HTML and CSS.
+
+## Technologies Used
+
 - Python
+- Flask
 - Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Streamlit
-- Jupyter Notebook
+- HTML
+- CSS
+- JavaScript
+- Chart.js
 - Git and GitHub
 
 ## Project Structure
+
 ```text
-GeoPulse/
+GeoPulse_Hyper_Local_Retail_Mobility_Analytics/
+│
+├── app.py
+├── README.md
 ├── data/
+│   ├── raw/
+│   └── processed/
 ├── notebooks/
-├── src/
 ├── reports/
-├── dashboard/
-├── docs/
-└── README.md
+├── src/
+├── templates/
+│   └── index.html
+└── static/
+    └── style.css
 ```
 
-## Internship Details
-- Organization: Infotact Solutions
-- Role: Data Associate L1 Intern
-- Domain: Data Analytics
-- Project Duration: 1 Month
-- Start Date: 10 November 2026
-- End Date: 10 December 2026
+## Installation and Execution
 
-## Expected Deliverables
-- Source Code
-- Project Documentation
-- Project Report
-- Presentation (PPT)
-- Final Project Demonstration
+### 1. Clone the repository
 
-## Project Status
-Currently in the initial setup phase.
+```bash
+git clone https://github.com/sailajasanga801-sketch/-GeoPulse-Hyper-Local-Retail-Mobility-Analytics.git
+```
 
----
-Developed as part of the Infotact Solutions Data Analytics Internship.
-## Development Progress
+### 2. Navigate to the project folder
 
-### Day 1 - Project Setup
-- Created the project repository on GitHub.
-- Initialized Git and connected the local repository.
-- Created the initial project folder structure.
+```bash
+cd -GeoPulse-Hyper-Local-Retail-Mobility-Analytics
+```
 
-### Day 2 - Documentation Update
-- Updated project documentation.
-- Prepared the project structure for upcoming development.
-- Dataset collection and analysis are planned for the next session.
+### 3. Install dependencies
 
-## Next Steps
-- Select a suitable retail mobility dataset.
-- Perform data exploration and preprocessing.
-- Develop meaningful visualizations and dashboards.
-### Day 6 – Project Progress
+```bash
+pip install flask pandas
+```
 
-- Reviewed the existing GeoPulse project structure and GitHub repository status.
-- Verified that the local main branch is synchronized with the remote repository.
-- Reviewed the category analysis and visualization progress.
-- Confirmed the category analysis improvements, including venue counts, rankings, and percentage calculations.
-- Updated project progress documentation.
-### Day 7 – Project Progress
+### 4. Add the dataset
 
-- Reviewed the GeoPulse project repository and existing documentation.
-- Verified the previous project updates and GitHub commit history.
-- Reviewed the completed data cleaning, category analysis, and geographic visualization work.
-- Continued maintaining project documentation and tracking development progress.
-- Kept the project organized and up to date.
+Place the required dataset at:
+
+```text
+data/raw/OSM_four_arc_merged_V3.csv
+```
+
+### 5. Run the application
+
+```bash
+python app.py
+```
+
+### 6. Open the dashboard
+
+```text
+http://127.0.0.1:5000
+```
+
+## Current Project Status
+
+The GeoPulse Flask dashboard includes:
+- Dataset summary metrics
+- Top 10 category visualization
+- Interactive category filtering
+- Venue details table
+- Blank venue-name filtering
+- Styled dashboard interface
+
+## Project Scope
+
+GeoPulse focuses on POI and venue distribution analysis. The dataset represents venue listings and geographic locations; it does not directly measure actual customer footfall or movement.
+
+## Repository
+
+GitHub: https://github.com/sailajasanga801-sketch/-GeoPulse-Hyper-Local-Retail-Mobility-Analytics
