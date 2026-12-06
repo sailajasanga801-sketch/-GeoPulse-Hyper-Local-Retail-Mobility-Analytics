@@ -1,0 +1,311 @@
+
+{% extends "base.html" %}
+
+{% block title %}GeoPulse | Venue Explorer{% endblock %}
+
+{% block page_heading %}Venue Explorer{% endblock %}
+
+{% block page_subtitle %}
+Search, filter, sort and download venue records from the dataset.
+{% endblock %}
+
+{% block content %}
+
+<section class="cards">
+
+    <div class="metric-card metric-purple">
+        <div class="metric-top">
+            <span>Matching Venues</span>
+            <span class="metric-icon">⌂</span>
+        </div>
+        <h2>{{ "{:,}".format(total_filtered) }}</h2>
+        <p>Records matching current filters</p>
+    </div>
+
+    <div class="metric-card metric-blue">
+        <div class="metric-top">
+            <span>Total Categories</span>
+            <span class="metric-icon">▦</span>
+        </div>
+        <h2>{{ common.total_categories }}</h2>
+        <p>Available categories</p>
+    </div>
+
+    <div class="metric-card metric-orange">
+        <div class="metric-top">
+            <span>Current Page</span>
+            <span class="metric-icon">▤</span>
+        </div>
+        <h2>{{ page }} / {{ total_pages }}</h2>
+        <p>{{ per_page }} records per page</p>
+    </div>
+
+    <div class="metric-card metric-green">
+        <div class="metric-top">
+            <span>Mapped Locations</span>
+            <span class="metric-icon">⌖</span>
+        </div>
+        <h2>{{ "{:,}".format(common.total_mapped) }}</h2>
+        <p>Valid coordinates in dataset</p>
+    </div>
+
+</section>
+
+
+<section class="section-block">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">DATA EXPLORATION</p>
+            <h2>Search and Manage Venues</h2>
+            <p>Use the filters below to explore individual venue records.</p>
+        </div>
+    </div>
+
+
+    <div class="panel explorer-panel">
+
+        <form method="GET"
+              action="{{ url_for('venues') }}"
+              class="filter-form">
+
+            <div class="filter-field search-field">
+                <label for="searchInput">Search venue</label>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search venue or category..."
+                >
+            </div>
+
+
+            <div class="filter-field">
+
+                <label for="categorySelect">Category</label>
+
+                <select name="category" id="categorySelect">
+
+                    <option value="all"
+                        {% if selected_category == 'all' %}selected{% endif %}>
+                        All Categories
+                    </option>
+
+                    {% for category in categories %}
+
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category.title() }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="filter-field">
+
+                <label for="sortSelect">Sort By</label>
+
+                <select name="sort" id="sortSelect">
+
+                    <option value="venue"
+                        {% if sort_by == 'venue' %}selected{% endif %}>
+                        Venue Name
+                    </option>
+
+                    <option value="category"
+                        {% if sort_by == 'category' %}selected{% endif %}>
+                        Category
+                    </option>
+
+                    <option value="latitude"
+                        {% if sort_by == 'latitude' %}selected{% endif %}>
+                        Latitude
+                    </option>
+
+                    <option value="longitude"
+                        {% if sort_by == 'longitude' %}selected{% endif %}>
+                        Longitude
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="filter-field">
+
+                <label for="orderSelect">Order</label>
+
+                <select name="order" id="orderSelect">
+
+                    <option value="asc"
+                        {% if sort_order == 'asc' %}selected{% endif %}>
+                        Ascending
+                    </option>
+
+                    <option value="desc"
+                        {% if sort_order == 'desc' %}selected{% endif %}>
+                        Descending
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button type="submit" class="primary-btn">
+                Apply Filters
+            </button>
+
+            <a href="{{ url_for('venues') }}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+
+        <div class="table-heading">
+
+            <div>
+                <h3>Venue Records</h3>
+
+                <p>
+                    Showing
+                    {{ ((page - 1) * per_page) + 1 if total_filtered else 0 }}
+                    -
+                    {{ [page * per_page, total_filtered] | min }}
+                    of {{ "{:,}".format(total_filtered) }} records
+                </p>
+            </div>
+
+
+            <a class="download-btn"
+               href="{{ url_for('download_csv',
+                   category=selected_category,
+                   q=search_query) }}">
+                ↓ Download CSV
+            </a>
+
+        </div>
+
+
+        <div class="table-container">
+
+            <table class="venue-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Venue Name</th>
+                        <th>Category</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for venue in venue_records %}
+
+                    <tr>
+
+                        <td>
+                            {{ (page - 1) * per_page + loop.index }}
+                        </td>
+
+                        <td class="venue-name">
+                            {{ venue.venue }}
+                        </td>
+
+                        <td>
+                            <span class="category-badge">
+                                {{ venue.category }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ venue.latitude if venue.latitude is not none else "N/A" }}
+                        </td>
+
+                        <td>
+                            {{ venue.longitude if venue.longitude is not none else "N/A" }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            No venues found. Try changing your search or filters.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% if total_pages > 1 %}
+
+        <div class="pagination">
+
+            {% if page > 1 %}
+
+            <a href="{{ url_for('venues',
+                page=page - 1,
+                category=selected_category,
+                q=search_query,
+                sort=sort_by,
+                order=sort_order) }}">
+                ← Previous
+            </a>
+
+            {% else %}
+
+            <span class="disabled-page">← Previous</span>
+
+            {% endif %}
+
+
+            <span class="page-info">
+                Page {{ page }} of {{ total_pages }}
+            </span>
+
+
+            {% if page < total_pages %}
+
+            <a href="{{ url_for('venues',
+                page=page + 1,
+                category=selected_category,
+                q=search_query,
+                sort=sort_by,
+                order=sort_order) }}">
+                Next →
+            </a>
+
+            {% else %}
+
+            <span class="disabled-page">Next →</span>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

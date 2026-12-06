@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}GeoPulse | Mumbai Analytics{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-icon">G</span>
+            <div>
+                Geo<span>Pulse</span>
+                <small>LOCATION INTELLIGENCE</small>
+            </div>
+        </a>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <a href="{{ url_for('home') }}"
+           class="menu-item {% if active_page == 'overview' %}active{% endif %}">
+            <span>▦</span> Overview
+        </a>
+
+        <a href="{{ url_for('analytics') }}"
+           class="menu-item {% if active_page == 'analytics' %}active{% endif %}">
+            <span>▥</span> Category Analytics
+        </a>
+
+        <a href="{{ url_for('locations') }}"
+           class="menu-item {% if active_page == 'locations' %}active{% endif %}">
+            <span>⌖</span> Location Insights
+        </a>
+
+        <a href="{{ url_for('venues') }}"
+           class="menu-item {% if active_page == 'venues' %}active{% endif %}">
+            <span>☷</span> Venue Explorer
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-note">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Dataset Connected</strong>
+                    <small>Mumbai POI Dataset</small>
+                </div>
+            </div>
+
+            <p>GeoPulse Analytics<br>Project Dashboard</p>
+
+        </div>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="header">
+
+            <div>
+                <p class="eyebrow">GEOPULSE / {{ active_page|upper }}</p>
+
+                <h1>
+                    {% block page_heading %}Analytics Dashboard{% endblock %}
+                </h1>
+
+                <p class="header-subtitle">
+                    {% block page_subtitle %}
+                    Explore venue distribution and location insights across Mumbai.
+                    {% endblock %}
+                </p>
+            </div>
+
+            <div class="header-location">
+                <span class="location-icon">⌖</span>
+                <div>
+                    <strong>Mumbai, India</strong>
+                    <small>Geospatial Overview</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        {% block content %}{% endblock %}
+
+
+        <footer class="footer">
+            <strong>GeoPulse</strong>
+            <span>Hyper-Local Retail Mobility Analytics · Venue and location intelligence</span>
+        </footer>
+
+    </main>
+
+</div>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

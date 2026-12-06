@@ -1,0 +1,456 @@
+
+{% extends "base.html" %}
+
+{% block title %}GeoPulse | Location Insights{% endblock %}
+
+{% block page_heading %}Location Insights{% endblock %}
+
+{% block page_subtitle %}
+Explore geographical distribution of listed venues across Mumbai.
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
+<style>
+#venueMap {
+    width: 100%;
+    height: 520px;
+    border-radius: 12px;
+    z-index: 1;
+}
+
+.map-filter {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.filter-field {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d9e0e8;
+    border-radius: 8px;
+}
+
+.map-note {
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.map-label,
+.map-count {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #16a34a;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.geo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.geo-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.geo-card p {
+    color: #64748b;
+    margin: 8px 0;
+}
+
+.geo-card h3 {
+    margin: 0;
+}
+
+.geo-icon {
+    font-size: 22px;
+}
+
+@media (max-width: 768px) {
+    #venueMap {
+        height: 400px;
+    }
+
+    .geo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .geo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="cards">
+
+    <div class="metric-card metric-purple">
+        <div class="metric-top">
+            <span>Filtered Venues</span>
+            <span class="metric-icon">⌂</span>
+        </div>
+        <h2>{{ "{:,}".format(filtered_count) }}</h2>
+        <p>Venues matching location filters</p>
+    </div>
+
+    <div class="metric-card metric-blue">
+        <div class="metric-top">
+            <span>Mapped Locations</span>
+            <span class="metric-icon">⌖</span>
+        </div>
+        <h2>{{ "{:,}".format(total_mapped) }}</h2>
+        <p>Valid geographic coordinates</p>
+    </div>
+
+    <div class="metric-card metric-orange">
+        <div class="metric-top">
+            <span>Unique Categories</span>
+            <span class="metric-icon">▦</span>
+        </div>
+        <h2>{{ common.total_categories }}</h2>
+        <p>In the complete dataset</p>
+    </div>
+
+    <div class="metric-card metric-green">
+        <div class="metric-top">
+            <span>Map Markers</span>
+            <span class="metric-icon">📍</span>
+        </div>
+        <h2>{{ "{:,}".format(map_points|length) }}</h2>
+        <p>Currently displayed on map</p>
+    </div>
+
+</section>
+
+
+<section class="section-block">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">GEOSPATIAL EXPLORATION</p>
+            <h2>Mumbai Venue Map</h2>
+            <p>Explore individual venue locations using interactive markers.</p>
+        </div>
+
+        <span class="map-label">
+            <span class="status-dot"></span>
+            Interactive Map
+        </span>
+    </div>
+
+
+    <div class="panel map-panel">
+
+        <div class="map-toolbar">
+            <div>
+                <strong>Venue Location Explorer</strong>
+                <p>Zoom, move the map and select markers for venue details.</p>
+            </div>
+
+            <span class="map-count">
+                {{ "{:,}".format(total_mapped) }} valid locations
+            </span>
+        </div>
+
+
+        <form method="GET"
+              action="{{ url_for('locations') }}"
+              class="map-filter">
+
+            <div class="filter-field">
+                <label for="mapCategory">Filter by category</label>
+
+                <select name="category" id="mapCategory">
+
+                    <option value="all"
+                        {% if selected_category == 'all' %}selected{% endif %}>
+                        All Categories
+                    </option>
+
+                    {% for category in categories %}
+
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category.title() }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="filter-field">
+                <label for="mapSearch">Search venue</label>
+
+                <input
+                    type="text"
+                    id="mapSearch"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Enter venue or category..."
+                >
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Apply
+            </button>
+
+            <a href="{{ url_for('locations') }}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+
+        <div id="venueMap"></div>
+
+
+        {% if is_sampled %}
+        <p class="map-note">
+            For performance, the map displays a representative sample
+            of {{ map_points|length }} locations. The total count includes
+            all filtered records with valid coordinates.
+        </p>
+        {% else %}
+        <p class="map-note">
+            All filtered venues with valid coordinates are displayed.
+        </p>
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<section class="section-block">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">COORDINATE ANALYSIS</p>
+            <h2>Geographic Insights</h2>
+            <p>Coordinate ranges of the filtered venue records.</p>
+        </div>
+    </div>
+
+    <div class="geo-grid">
+
+        <div class="geo-card">
+            <span class="geo-icon">↔</span>
+            <p>Minimum Latitude</p>
+            <h3>{{ geo_insights.min_lat }}</h3>
+        </div>
+
+        <div class="geo-card">
+            <span class="geo-icon">↕</span>
+            <p>Maximum Latitude</p>
+            <h3>{{ geo_insights.max_lat }}</h3>
+        </div>
+
+        <div class="geo-card">
+            <span class="geo-icon">←</span>
+            <p>Minimum Longitude</p>
+            <h3>{{ geo_insights.min_lon }}</h3>
+        </div>
+
+        <div class="geo-card">
+            <span class="geo-icon">→</span>
+            <p>Maximum Longitude</p>
+            <h3>{{ geo_insights.max_lon }}</h3>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script>
+
+const MUMBAI_CENTER = [19.0760, 72.8777];
+
+// Approximate Mumbai geographic boundary
+const MUMBAI_BOUNDS = {
+    minLat: 18.8,
+    maxLat: 19.5,
+    minLon: 72.6,
+    maxLon: 73.2
+};
+
+// Initialize map at Mumbai
+const map = L.map("venueMap").setView(
+    MUMBAI_CENTER,
+    11
+);
+
+// OpenStreetMap tiles
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+    }
+).addTo(map);
+
+
+// Data received from Flask
+const mapPoints = {{ map_points | tojson }};
+
+const markerGroup = L.markerClusterGroup();
+
+
+// Prevent HTML injection in popup content
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+
+    });
+
+}
+
+
+// Check whether coordinates are inside approximate Mumbai bounds
+function isInsideMumbai(point) {
+
+    const lat = Number(point.lat);
+    const lon = Number(point.lon);
+
+    return Number.isFinite(lat) &&
+           Number.isFinite(lon) &&
+           lat >= MUMBAI_BOUNDS.minLat &&
+           lat <= MUMBAI_BOUNDS.maxLat &&
+           lon >= MUMBAI_BOUNDS.minLon &&
+           lon <= MUMBAI_BOUNDS.maxLon;
+
+}
+
+
+// Create venue markers
+mapPoints.forEach(function(point) {
+
+    const lat = Number(point.lat);
+    const lon = Number(point.lon);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        return;
+    }
+
+    const marker = L.circleMarker(
+        [lat, lon],
+        {
+            radius: 6,
+            color: "#ffffff",
+            weight: 1.5,
+            fillColor: "#7258e8",
+            fillOpacity: 0.9
+        }
+    );
+
+    marker.bindPopup(
+        "<strong>" + escapeHTML(point.venue) + "</strong><br>" +
+        "Category: " + escapeHTML(point.category) + "<br>" +
+        "Latitude: " + lat.toFixed(5) + "<br>" +
+        "Longitude: " + lon.toFixed(5)
+    );
+
+    markerGroup.addLayer(marker);
+
+});
+
+
+// Add markers to map
+map.addLayer(markerGroup);
+
+
+// Find markers inside Mumbai bounds
+const mumbaiMarkers = markerGroup.getLayers().filter(function(marker) {
+
+    const position = marker.getLatLng();
+
+    return position.lat >= MUMBAI_BOUNDS.minLat &&
+           position.lat <= MUMBAI_BOUNDS.maxLat &&
+           position.lng >= MUMBAI_BOUNDS.minLon &&
+           position.lng <= MUMBAI_BOUNDS.maxLon;
+
+});
+
+
+// Set map zoom based on Mumbai markers only
+if (mumbaiMarkers.length > 0) {
+
+    const localMarkers = L.featureGroup(mumbaiMarkers);
+
+    map.fitBounds(
+        localMarkers.getBounds(),
+        {
+            padding: [25, 25],
+            maxZoom: 13
+        }
+    );
+
+} else {
+
+    // Default Mumbai view when no matching local markers exist
+    map.setView(MUMBAI_CENTER, 11);
+
+}
+
+</script>
+
+{% endblock %}

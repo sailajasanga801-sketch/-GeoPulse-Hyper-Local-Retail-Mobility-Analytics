@@ -1,284 +1,200 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>GeoPulse | Mumbai Analytics</title>
+{% block title %}GeoPulse | Overview{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+{% block page_heading %}Overview Dashboard{% endblock %}
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
+{% block page_subtitle %}
+A quick summary of Mumbai's venue and category distribution.
+{% endblock %}
 
-<body>
+{% block content %}
 
-<div class="layout">
+<section class="cards">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <div class="metric-card metric-purple">
+        <div class="metric-top">
+            <span>Total Venues</span>
+            <span class="metric-icon">⌂</span>
+        </div>
+        <h2>{{ "{:,}".format(common.total_venues) }}</h2>
+        <p>Venue records in dataset</p>
+    </div>
 
-        <div class="brand">Geo<span>Pulse</span></div>
+    <div class="metric-card metric-blue">
+        <div class="metric-top">
+            <span>Unique Categories</span>
+            <span class="metric-icon">▦</span>
+        </div>
+        <h2>{{ "{:,}".format(common.total_categories) }}</h2>
+        <p>Distinct venue categories</p>
+    </div>
 
-        <div class="menu-title">Main Menu</div>
+    <div class="metric-card metric-orange">
+        <div class="metric-top">
+            <span>Leading Category</span>
+            <span class="metric-icon">↗</span>
+        </div>
+        <h2 class="category-value">{{ common.top_category }}</h2>
+        <p>Most frequently listed category</p>
+    </div>
 
-        <div class="menu-item">▦ &nbsp; Overview</div>
-        <div class="menu-item">◈ &nbsp; Category Analysis</div>
-        <div class="menu-item">◎ &nbsp; Location Insights</div>
+    <div class="metric-card metric-green">
+        <div class="metric-top">
+            <span>Mapped Locations</span>
+            <span class="metric-icon">⌖</span>
+        </div>
+        <h2>{{ "{:,}".format(common.total_mapped) }}</h2>
+        <p>Records with valid coordinates</p>
+    </div>
 
-    </aside>
+</section>
 
-    <!-- Main Dashboard -->
-    <main class="main">
 
-        <header class="header">
+<section class="section-block">
 
-            <div>
-                <h1>Analytics Dashboard</h1>
-                <p>Hyper-Local Retail Mobility Analytics</p>
-            </div>
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">DASHBOARD SUMMARY</p>
+            <h2>Welcome to GeoPulse</h2>
+            <p>Explore the dataset using the navigation menu.</p>
+        </div>
+    </div>
 
-            <div class="location">
-                📍 Mumbai, India
-            </div>
+    <div class="overview-grid">
 
-        </header>
-
-        <!-- Dashboard Cards -->
-        <section class="cards">
-
-            <div class="card">
-                <p>
-                    {% if selected_category == "all" %}
-                        Total Venues
-                    {% else %}
-                        Filtered Venues
-                    {% endif %}
-                </p>
-                <h2>{{ "{:,}".format(total_venues) }}</h2>
-            </div>
-
-            <div class="card">
-                <p>Unique Categories</p>
-                <h2>{{ total_categories }}</h2>
-            </div>
-
-            <div class="card">
-                <p>Leading Category</p>
-                <h2>{{ top_category }}</h2>
-            </div>
-
-        </section>
-
-        <!-- Top Categories Chart -->
-        <section class="chart-card">
-
-            <h2>Top 10 Venue Categories</h2>
-
+        <div class="panel overview-intro">
+            <span class="overview-icon">📍</span>
+            <h2>Understand Mumbai's Venue Landscape</h2>
             <p>
-                Distribution of business and service locations in Mumbai
+                GeoPulse helps explore venue categories, geographical
+                coordinates and the distribution of listed places
+                across the Mumbai dataset.
             </p>
 
-            <div class="chart-container">
-                <canvas id="categoryChart"></canvas>
+            <div class="overview-actions">
+                <a href="{{ url_for('analytics') }}" class="primary-btn">
+                    Explore Analytics →
+                </a>
+                <a href="{{ url_for('locations') }}" class="reset-btn">
+                    View Map
+                </a>
+            </div>
+        </div>
+
+        <div class="panel overview-summary">
+            <h3>Dataset Highlights</h3>
+
+            <div class="highlight-row">
+                <span>Most common category</span>
+                <strong>{{ common.top_category }}</strong>
             </div>
 
-        </section>
+            <div class="highlight-row">
+                <span>Least common category</span>
+                <strong>{{ common.least_category }}</strong>
+            </div>
 
-        <!-- Interactive Category Filter -->
-        <section class="chart-card filter-section">
+            <div class="highlight-row">
+                <span>Categories identified</span>
+                <strong>{{ common.total_categories }}</strong>
+            </div>
 
-            <h2>Explore Venue Categories</h2>
+            <div class="highlight-row">
+                <span>Valid mapped locations</span>
+                <strong>{{ "{:,}".format(common.total_mapped) }}</strong>
+            </div>
+        </div>
 
-            <p>
-                Select a category to explore its venue details in Mumbai.
-            </p>
+    </div>
 
-            <form method="GET" action="/">
+</section>
 
-                <label for="categoryFilter">
-                    Select Category
-                </label>
 
-                <select name="category"
-                        id="categoryFilter"
-                        onchange="this.form.submit()">
+<section class="section-block">
 
-                    <option value="all"
-                        {% if selected_category == "all" %}selected{% endif %}>
-                        All Categories
-                    </option>
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">CATEGORY OVERVIEW</p>
+            <h2>Top 5 Categories</h2>
+            <p>Most frequently represented categories in the dataset.</p>
+        </div>
 
-                    {% for category in categories %}
+        <a href="{{ url_for('analytics') }}" class="text-link">
+            View all analytics →
+        </a>
+    </div>
 
-                    <option value="{{ category }}"
-                        {% if selected_category == category %}selected{% endif %}>
-                        {{ category.title() }}
-                    </option>
+    <div class="panel category-panel">
 
-                    {% endfor %}
+        <div class="category-list">
 
-                </select>
+            {% for item in overview_categories %}
 
-            </form>
+            <div class="category-row">
 
-            <!-- Venue Table -->
-            <h3 class="results-heading">
-                Venue Details
-            </h3>
+                <div class="category-name">
+                    <span class="rank-number">{{ loop.index }}</span>
+                    <strong>{{ item.name }}</strong>
+                </div>
 
-            <p>
-                Showing up to 100 records for the selected category.
-            </p>
+                <div class="category-progress">
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             style="width: {{ item.percentage }}%">
+                        </div>
+                    </div>
+                </div>
 
-            <div class="table-container">
+                <span class="category-count">
+                    {{ "{:,}".format(item.count) }}
+                </span>
 
-                <table class="venue-table">
-
-                    <thead>
-                        <tr>
-                            <th>Venue Name</th>
-                            <th>Category</th>
-                            <th>Latitude</th>
-                            <th>Longitude</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for venue in venue_records %}
-
-                        <tr>
-                            <td>{{ venue["Venue"] }}</td>
-
-                            <td>
-                                {{ venue["Category_Clean"].title() }}
-                            </td>
-
-                            <td>
-                                {{ "%.6f"|format(venue["Venue Latitude"]) }}
-                            </td>
-
-                            <td>
-                                {{ "%.6f"|format(venue["Venue Longitude"]) }}
-                            </td>
-                        </tr>
-
-                        {% else %}
-
-                        <tr>
-                            <td colspan="4">
-                                No venues found.
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
+                <span class="category-percent">
+                    {{ item.percentage }}%
+                </span>
 
             </div>
 
-        </section>
+            {% endfor %}
 
-        <!-- Footer -->
-        <footer class="footer">
-            GeoPulse | Data Analytics Project | Mumbai, India
-        </footer>
+        </div>
 
-    </main>
+    </div>
 
-</div>
+</section>
 
-<!-- Chart Configuration -->
-<script>
 
-    const categoryData = {{ top_categories | tojson }};
+<section class="quick-links">
 
-    const labels = Object.keys(categoryData);
-    const values = Object.values(categoryData);
+    <a href="{{ url_for('analytics') }}" class="quick-card">
+        <span>▥</span>
+        <div>
+            <strong>Category Analytics</strong>
+            <small>Explore charts and category rankings</small>
+        </div>
+        <b>→</b>
+    </a>
 
-    const chartElement = document.getElementById("categoryChart");
+    <a href="{{ url_for('locations') }}" class="quick-card">
+        <span>⌖</span>
+        <div>
+            <strong>Location Insights</strong>
+            <small>Explore venue locations on the map</small>
+        </div>
+        <b>→</b>
+    </a>
 
-    new Chart(chartElement, {
+    <a href="{{ url_for('venues') }}" class="quick-card">
+        <span>☷</span>
+        <div>
+            <strong>Venue Explorer</strong>
+            <small>Search and download venue records</small>
+        </div>
+        <b>→</b>
+    </a>
 
-        type: "bar",
+</section>
 
-        data: {
-
-            labels: labels,
-
-            datasets: [{
-
-                label: "Number of Venues",
-
-                data: values,
-
-                backgroundColor: "#38bdf8",
-
-                borderRadius: 6,
-
-                barThickness: 22
-
-            }]
-
-        },
-
-        options: {
-
-            indexAxis: "y",
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    display: false
-                },
-
-                tooltip: {
-                    enabled: true
-                }
-
-            },
-
-            scales: {
-
-                x: {
-
-                    beginAtZero: true,
-
-                    grid: {
-                        color: "#e2e8f0"
-                    },
-
-                    title: {
-                        display: true,
-                        text: "Number of Venues"
-                    }
-
-                },
-
-                y: {
-
-                    grid: {
-                        display: false
-                    }
-
-                }
-
-            }
-
-        }
-
-    });
-
-</script>
-
-</body>
-</html>
+{% endblock %}

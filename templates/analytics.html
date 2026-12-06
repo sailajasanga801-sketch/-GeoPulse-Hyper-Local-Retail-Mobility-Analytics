@@ -1,0 +1,282 @@
+
+{% extends "base.html" %}
+
+{% block title %}GeoPulse | Category Analytics{% endblock %}
+
+{% block page_heading %}Category Analytics{% endblock %}
+
+{% block page_subtitle %}
+Analyse venue categories, rankings and percentage distribution.
+{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<section class="cards">
+
+    <div class="metric-card metric-purple">
+        <div class="metric-top">
+            <span>Total Categories</span>
+            <span class="metric-icon">▦</span>
+        </div>
+        <h2>{{ common.total_categories }}</h2>
+        <p>Distinct categories</p>
+    </div>
+
+    <div class="metric-card metric-blue">
+        <div class="metric-top">
+            <span>Total Venues</span>
+            <span class="metric-icon">⌂</span>
+        </div>
+        <h2>{{ "{:,}".format(common.total_venues) }}</h2>
+        <p>Complete dataset records</p>
+    </div>
+
+    <div class="metric-card metric-orange">
+        <div class="metric-top">
+            <span>Top Category</span>
+            <span class="metric-icon">↗</span>
+        </div>
+        <h2 class="category-value">{{ common.top_category }}</h2>
+        <p>Highest venue count</p>
+    </div>
+
+    <div class="metric-card metric-green">
+        <div class="metric-top">
+            <span>Least Common</span>
+            <span class="metric-icon">↓</span>
+        </div>
+        <h2 class="category-value">{{ common.least_category }}</h2>
+        <p>Lowest venue count</p>
+    </div>
+
+</section>
+
+
+<section class="section-block">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">VISUAL ANALYSIS</p>
+            <h2>Category Distribution</h2>
+            <p>Compare the most frequently listed venue categories.</p>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+
+        <div class="panel chart-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Top 10 Categories</h3>
+                    <p>Venue count by category</p>
+                </div>
+                <span class="panel-tag">BAR CHART</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="categoryBarChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <div class="panel chart-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Category Share</h3>
+                    <p>Share among the top 10 categories</p>
+                </div>
+                <span class="panel-tag">DOUGHNUT</span>
+            </div>
+
+            <div class="chart-container doughnut-container">
+                <canvas id="categoryDoughnutChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="section-block">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">CATEGORY RANKING</p>
+            <h2>All Category Statistics</h2>
+            <p>Category counts and their contribution to the complete dataset.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+
+        <div class="table-container">
+
+            <table class="venue-table">
+
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Category</th>
+                        <th>Venue Count</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in category_stats %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td class="venue-name">
+                            {{ item.name }}
+                        </td>
+
+                        <td>
+                            {{ "{:,}".format(item.count) }}
+                        </td>
+
+                        <td>
+                            <div class="percentage-cell">
+                                <div class="progress-track">
+                                    <div class="progress-fill"
+                                         style="width: {{ item.percentage }}%">
+                                    </div>
+                                </div>
+                                <strong>{{ item.percentage }}%</strong>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+const categoryLabels = {{ chart_labels | tojson }};
+const categoryValues = {{ chart_values | tojson }};
+
+const chartColors = [
+    "#7258e8",
+    "#2698e8",
+    "#18b88a",
+    "#f4a340",
+    "#ec6688",
+    "#36b6c5",
+    "#a77bea",
+    "#e87842",
+    "#5c82d6",
+    "#91b84a"
+];
+
+
+new Chart(
+    document.getElementById("categoryBarChart"),
+    {
+        type: "bar",
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                label: "Venue Count",
+                data: categoryValues,
+                backgroundColor: chartColors,
+                borderRadius: 7,
+                borderSkipped: false
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: {
+                        color: "#edf0f6"
+                    }
+                },
+
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    }
+);
+
+
+new Chart(
+    document.getElementById("categoryDoughnutChart"),
+    {
+        type: "doughnut",
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                data: categoryValues,
+                backgroundColor: chartColors,
+                borderWidth: 3,
+                borderColor: "#ffffff",
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15
+                    }
+                }
+            }
+        }
+    }
+);
+
+</script>
+
+{% endblock %}
