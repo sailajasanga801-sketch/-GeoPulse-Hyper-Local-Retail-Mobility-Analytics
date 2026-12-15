@@ -8,16 +8,16 @@ GeoPulse is a Flask-based analytics dashboard designed to explore Points of Inte
 
 GeoPulse uses Mumbai venue data collected from OpenStreetMap-related sources. The application combines data processing, category analysis, geographic exploration, and interactive venue search in a web-based dashboard.
 
-### Key Features
+## Key Features
 
 - **Overview Dashboard:** Displays key dataset statistics and venue summaries.
 - **Category Analytics:** Explores venue category distribution and highlights major categories.
 - **Location Insights:** Visualizes geographic information using venue latitude and longitude.
 - **Venue Explorer:** Supports searching and inspecting venue names, categories, and coordinates.
 - **Interactive Filtering:** Provides category-based filtering and venue/category search.
-- **Geographic Visualization:** Uses valid coordinates to explore the spatial distribution of venues.
+- **Geographic Visualization:** Uses valid geographic coordinates to explore venue distribution.
+- **Interactive Map:** Displays venue locations using map markers and clustering for easier exploration.
 - **CSV Export:** Allows users to download filtered venue data for further analysis.
-- **Interactive Map:** Displays venue locations with map markers and clustering for easier exploration.
 
 ## Dataset Information
 
@@ -117,7 +117,7 @@ git clone https://github.com/sailajasanga801-sketch/-GeoPulse-Hyper-Local-Retail
 ### 2. Navigate to the Project Directory
 
 ```bash
-cd GeoPulse_Hyper_Local_Retail_Mobility_Analytics
+cd -GeoPulse-Hyper-Local-Retail-Mobility-Analytics
 ```
 
 ### 3. Create a Virtual Environment
@@ -126,25 +126,59 @@ cd GeoPulse_Hyper_Local_Retail_Mobility_Analytics
 python -m venv venv
 ```
 
-Activate the environment on Windows PowerShell:
+### 4. Activate the Virtual Environment
+
+For Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### 4. Install Dependencies
+### 5. Install Dependencies
 
 ```bash
 pip install flask pandas
 ```
 
-### 5. Run the Application
+### 6. Run the Application
 
 ```bash
 python app.py
 ```
 
-Open the local Flask URL displayed in the terminal. Usually:
+### 7. Open the Dashboard
+
+Open the following URL in your browser:
 
 ```text
-http://127
+http://127.0.0.1:5000
+```
+
+## Dashboard Pages
+
+| Page | Purpose |
+|---|---|
+| Overview | Displays overall dataset statistics |
+| Category Analytics | Explores venue category distribution |
+| Location Insights | Displays geographic venue locations on an interactive map |
+| Venue Explorer | Searches and explores individual venue records |
+
+## Project Limitations
+
+- The dataset contains venue and POI information, not real-time customer movement.
+- Actual customer footfall and traffic measurements are not available.
+- Geographic exploration depends on the availability of valid latitude and longitude coordinates.
+- Locality-level search is not directly supported by the current dataset because it does not contain dedicated locality or address fields.
+
+## Future Enhancements
+
+- Venue density heatmap visualization.
+- Advanced geographic analysis.
+- Nearby venue search using geographic coordinates.
+- Additional category comparison and reporting features.
+
+## Author
+
+**Sailaja Sanga**
+
+GeoPulse – Hyper-Local Retail Mobility Analytics
