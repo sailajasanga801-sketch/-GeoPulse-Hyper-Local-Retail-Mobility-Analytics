@@ -182,3 +182,8 @@ http://127.0.0.1:5000
 **Sailaja Sanga**
 
 GeoPulse – Hyper-Local Retail Mobility Analytics
+## Development Status
+
+GeoPulse is under active development. The current version includes an interactive Flask dashboard with overview statistics, category analytics, geographic location insights, venue exploration, map markers, and CSV export.
+
+Further enhancements and feature improvements are planned as part of the ongoing development process.
